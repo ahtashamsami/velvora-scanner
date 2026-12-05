@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Velvora Scanner</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#fffaf3"/>
+      <stop offset="1" stop-color="#f3e2cc"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" x2="1">
+      <stop offset="0" stop-color="#c9a96e" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#c9a96e"/>
+      <stop offset="1" stop-color="#c9a96e" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- scan frame corners -->
+  <g fill="none" stroke="#6b1e33" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 186 V140 a28 28 0 0 1 28 -28 H186"/>
+    <path d="M326 112 H372 a28 28 0 0 1 28 28 V186"/>
+    <path d="M400 326 V372 a28 28 0 0 1 -28 28 H326"/>
+    <path d="M186 400 H140 a28 28 0 0 1 -28 -28 V326"/>
+  </g>
+  <!-- Velvora petal mark -->
+  <g transform="translate(256 262) scale(3.6) translate(-32 -33)">
+    <path fill="#6b1e33" d="M32 57 C 23 46 9 31 11 9 C 22 13 30.5 29 32 57 Z"/>
+    <path fill="#6b1e33" d="M32 57 C 41 46 55 31 53 9 C 42 13 33.5 29 32 57 Z"/>
+    <path fill="#c98a97" d="M32 50 C 27 40 20 27 21 15 C 27 20 31 33 32 50 Z" opacity="0.55"/>
+    <path fill="#c98a97" d="M32 50 C 37 40 44 27 43 15 C 37 20 33 33 32 50 Z" opacity="0.55"/>
+    <circle fill="#c9a96e" cx="32" cy="11" r="3.5"/>
+  </g>
+  <!-- scan beam -->
+  <rect x="96" y="268" width="320" height="9" rx="4.5" fill="url(#beam)"/>
+</svg>

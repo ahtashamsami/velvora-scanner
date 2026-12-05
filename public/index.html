@@ -6,7 +6,8 @@
 <title>Velvora Product Scanner</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#6b1f35">
-<link rel="icon" href="/icon-192.png">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +25,7 @@ h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height
 button,.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .primary{background:var(--wineb);color:#fff;border-color:var(--wineb)}
-.embed .tag,.embed .lower>.card:first-child{display:none}.embed .wrap{padding:14px}.embed .lower{grid-template-columns:minmax(0,1fr)}.embed .top h1{font-size:30px}
+.embed .tag,.embed .lower>.card:first-child{display:none}.embed .wrap{padding:14px}.embed .lower{grid-template-columns:minmax(0,1fr)}.embed .top h1{font-size:30px}.embed .brandrow img{width:44px;border-radius:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -34,13 +35,18 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid 
 <style>
 .top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .top h1{font-size:clamp(34px,6vw,50px);color:var(--wine)}
+.brandrow{display:flex;align-items:center;gap:14px}
+.brandrow img{width:clamp(52px,9vw,68px);height:auto;border-radius:16px;box-shadow:0 6px 16px -8px rgba(80,20,40,.45);flex:none}
 .top p{margin:4px 0 0;color:var(--soft)}
 .tag{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 </style>
 <header class="top">
-  <div>
-    <h1>Velvora Scanner</h1>
-    <p>Point the camera at any piece and see what type it is.</p>
+  <div class="brandrow">
+    <img src="/logo.svg" alt="Velvora Scanner logo" width="68" height="68">
+    <div>
+      <h1>Velvora Scanner</h1>
+      <p>Point the camera at any piece and see what type it is.</p>
+    </div>
   </div>
   <span class="tag">Velvora Intimates · Staff tool</span>
 </header>
@@ -53,7 +59,7 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid 
 .livedot{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#c0243c;color:#fff;font:600 13px Inter;padding:4px 12px;border-radius:99px;display:none}
 .live .livedot{display:block}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft)}
-.empty svg{width:96px;height:96px;color:var(--wine);opacity:.7;margin:0 auto 10px;display:block}
+.emptylogo{width:110px;height:110px;border-radius:24px;margin:0 auto 12px;display:block;box-shadow:0 10px 24px -12px rgba(80,20,40,.5)}
 .ribbon{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(43,10,22,.86);color:#fff;border-radius:16px;padding:12px 16px;backdrop-filter:blur(6px);display:none}
 .ribbon b{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,4.5vw,32px);font-weight:600;display:block;line-height:1.1}
 .ribbon span{font-size:14px;color:#f1d9b5}
@@ -69,7 +75,7 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid 
     <div class="mirror" id="mirror">
       <div class="empty" id="empty">
         <div>
-          <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 30v-8a4 4 0 0 1 4-4h8M64 18h8a4 4 0 0 1 4 4v8M76 66v8a4 4 0 0 1-4 4h-8M32 78h-8a4 4 0 0 1-4-4v-8"/><path d="M30 38c4 0 8 2 10 8 2 6 5 10 8 10s6-4 8-10c2-6 6-8 10-8"/><path d="M30 38c-2 8 0 16 8 18M66 38c2 8 0 16-8 18"/><path d="M36 30l-6 8M60 30l6 8"/></svg>
+          <img src="/logo.svg" alt="" class="emptylogo">
           Tap <strong>Start live camera</strong><br>and hold the piece flat or on a hanger.<br>A caption appears every few seconds.
         </div>
       </div>

@@ -38,6 +38,19 @@ async function viaWorkersAI(env, p, dataUrl){
   return toJSON(r.response ?? r.choices?.[0]?.message?.content);
 }
 
+// When deployed without static assets, serve ./public straight from this GitHub repo,
+// so a push to main updates the live page within a few minutes.
+const RAW = 'https://raw.githubusercontent.com/ahtashamsami/velvora-scanner/main/public';
+const TYPES = { html: 'text/html; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json', js: 'text/javascript', css: 'text/css' };
+async function fromGitHub(path) {
+  if (path === '/' || path.endsWith('/')) path += 'index.html';
+  if (!/^\/[\w\-\/]+\.(html|svg|png|webmanifest|js|css)$/.test(path)) path = '/index.html';
+  const ext = path.split('.').pop();
+  const r = await fetch(RAW + path, { cf: { cacheTtl: 120, cacheEverything: true } });
+  if (!r.ok) return new Response('Not found', { status: 404 });
+  return new Response(r.body, { headers: { 'content-type': TYPES[ext], 'cache-control': ext === 'html' ? 'no-cache' : 'public, max-age=3600' } });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -58,6 +71,7 @@ export default {
         return Response.json({ error: 'scan_failed' }, { status: 502 });
       }
     }
-    return env.ASSETS.fetch(req);
+    if (env.ASSETS) return env.ASSETS.fetch(req);
+    return fromGitHub(url.pathname);
   }
 };
