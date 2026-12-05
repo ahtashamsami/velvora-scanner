@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velvora Product Scanner</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#6b1f35">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: soft, romantic boutique tool; calm and quick for salespeople
+   IDEA: a boutique fitting-room mirror that names what you hold up to it
+   PICTURE: the photo itself, framed like a mirror, caption ribbon across it
+   COLOUR and TYPE: Velvora wine + champagne + soft gold; Cormorant Garamond + Inter
+   LAYOUT: title, mirror with big Scan button, result card, then categories + history */
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ec,#1c0d13);--card:light-dark(#fff,#2a1520);--ink:light-dark(#2b1119,#f6e9dc);--soft:light-dark(#7a5a63,#c9adb4);--wine:light-dark(#6b1f35,#e7a3b6);--wineb:#6b1f35;--champ:light-dark(#f1e0c6,#3a2029);--gold:#c9a46a;--line:light-dark(#ead9c2,#4a2a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+button,.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--wineb);color:#fff;border-color:var(--wineb)}
+.embed .tag,.embed .lower>.card:first-child{display:none}.embed .wrap{padding:14px}.embed .lower{grid-template-columns:minmax(0,1fr)}.embed .top h1{font-size:30px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top h1{font-size:clamp(34px,6vw,50px);color:var(--wine)}
+.top p{margin:4px 0 0;color:var(--soft)}
+.tag{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+</style>
+<header class="top">
+  <div>
+    <h1>Velvora Scanner</h1>
+    <p>Point the camera at any piece and see what type it is.</p>
+  </div>
+  <span class="tag">Velvora Intimates · Staff tool</span>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.mirror{position:relative;aspect-ratio:3/4;border-radius:200px 200px 24px 24px;background:radial-gradient(120% 80% at 50% 0%,var(--champ),var(--card));border:6px solid var(--gold);box-shadow:0 18px 40px -20px rgba(80,20,40,.5),inset 0 0 0 2px rgba(255,255,255,.4);overflow:hidden;max-height:70vh;margin-inline:auto;width:100%}
+.mirror img,.mirror video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.livedot{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#c0243c;color:#fff;font:600 13px Inter;padding:4px 12px;border-radius:99px;display:none}
+.live .livedot{display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft)}
+.empty svg{width:96px;height:96px;color:var(--wine);opacity:.7;margin:0 auto 10px;display:block}
+.ribbon{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(43,10,22,.86);color:#fff;border-radius:16px;padding:12px 16px;backdrop-filter:blur(6px);display:none}
+.ribbon b{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,4.5vw,32px);font-weight:600;display:block;line-height:1.1}
+.ribbon span{font-size:14px;color:#f1d9b5}
+.scanline{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);top:0;display:none;animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{to{top:calc(100% - 3px)}}
+.busy .scanline{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+.actions .primary{flex:1 1 220px;font-size:17px;min-height:56px}
+.hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<section class="main">
+  <div>
+    <div class="mirror" id="mirror">
+      <div class="empty" id="empty">
+        <div>
+          <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 30v-8a4 4 0 0 1 4-4h8M64 18h8a4 4 0 0 1 4 4v8M76 66v8a4 4 0 0 1-4 4h-8M32 78h-8a4 4 0 0 1-4-4v-8"/><path d="M30 38c4 0 8 2 10 8 2 6 5 10 8 10s6-4 8-10c2-6 6-8 10-8"/><path d="M30 38c-2 8 0 16 8 18M66 38c2 8 0 16-8 18"/><path d="M36 30l-6 8M60 30l6 8"/></svg>
+          Tap <strong>Start live camera</strong><br>and hold the piece flat or on a hanger.<br>A caption appears every few seconds.
+        </div>
+      </div>
+      <video id="vid" playsinline muted hidden></video>
+      <img id="photo" alt="" hidden>
+      <div class="scanline"></div>
+      <div class="livedot">● LIVE</div>
+      <div class="ribbon" id="ribbon"><b id="capType"></b><span id="capConf"></span></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="liveBtn" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span id="liveTxt">Start live camera</span>
+      </button>
+      <button id="snapBtn" type="button" hidden>Scan now</button>
+      <label class="btn" for="cam">Take photo</label>
+      <input class="hidden" type="file" id="cam" accept="image/*" capture="environment">
+      <label class="btn" for="up">Upload</label>
+      <input class="hidden" type="file" id="up" accept="image/*">
+    </div>
+  </div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.card h2{font-size:30px;color:var(--wine)}
+.status{color:var(--soft);margin:6px 0 0}
+.meter{height:10px;border-radius:99px;background:var(--champ);overflow:hidden;margin:14px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--wineb));width:0;transition:width .6s}
+.small{font-size:14px;color:var(--soft)}
+.card ul{margin:8px 0 0;padding-left:20px}
+.alts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.alts span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.warn{background:var(--champ);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
+.sec{margin-top:16px}
+.sec h3{font:600 14px Inter,sans-serif;margin:0;color:var(--soft)}
+</style>
+  <aside class="card" id="result" aria-live="polite">
+    <h2 id="rType">Ready to scan</h2>
+    <p class="status" id="rStatus">The result appears here with the features the AI spotted and other possible types.</p>
+    <div id="rBody" hidden>
+      <div class="meter"><i id="rMeter"></i></div>
+      <div class="small" id="rConf"></div>
+      <div class="sec"><h3>What it noticed</h3><ul id="rFeat"></ul></div>
+      <div class="sec" id="rAltWrap"><h3>Could also be</h3><div class="alts" id="rAlts"></div></div>
+      <div class="warn" id="rNote" hidden></div>
+    </div>
+  </aside>
+</section>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+@media(max-width:760px){.lower{grid-template-columns:minmax(0,1fr)}}
+.lower h2{font-size:26px;margin-bottom:6px}
+textarea{width:100%;min-height:300px;font:15px/1.5 Inter,sans-serif;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.hist{display:grid;gap:10px;margin-top:8px}
+.hist div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.hist img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+.hist b{display:block}
+</style>
+<section class="lower">
+  <div class="card">
+    <h2>Your categories</h2>
+    <p class="small">One per line. Add a hint after a <b>|</b> to teach the AI how you tell types apart, for example what makes a bra “open”.</p>
+    <textarea id="cats" spellcheck="false"></textarea>
+    <div class="row"><button id="saveCats">Save list</button><button id="resetCats">Reset to default</button><span class="small" id="catMsg"></span></div>
+  </div>
+  <div class="card">
+    <h2>Recent scans</h2>
+    <p class="small" id="histEmpty">Scans from this session show here so you can compare results.</p>
+    <div class="hist" id="hist"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+{
+if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('embed');
+const DEFAULT = `Open T-Shirt Bra |
+Padded T-Shirt Bra | smooth seamless moulded cups with foam padding
+Push-Up Bra | angled padding thicker at bottom/sides of cups
+Non-Padded Bra | thin unlined fabric cups
+Underwire Bra | visible wire channel under the cups
+Wire-Free Soft Bra | no wire, soft fabric cups
+Sports Bra | pullover, wide band, racerback or thick straps, stretchy fabric
+Bralette | light, often lace, unstructured triangle cups
+Strapless / Multiway Bra | detachable or no straps, silicone grip on band
+Balconette Bra | wide-set straps, horizontal cup top
+Plunge Bra | deep V between cups
+Minimizer Bra | full cups, flattening fit, wide band
+Full-Coverage Bra | cups cover most of the breast
+Nursing / Maternity Bra | clips on straps to drop cups
+Front-Open Bra | hook or zip closure at the centre front
+Lace Bra |
+Bra & Panty Set |
+Brief Panty | full-coverage, waist at or near navel
+High-Waist Panty | waist above the navel
+Hipster Panty | sits on hips, wide side panels
+Bikini Panty | low rise, narrow sides
+Thong | minimal back coverage
+Boyshort | shorts-style legs
+Shapewear | firm compression fabric
+Camisole / Slip |
+Nightwear |`;
+const $ = id => document.getElementById(id);
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+$('cats').value = store.get('vv-cats') || DEFAULT;
+$('saveCats').onclick = () => { store.set('vv-cats', $('cats').value); $('catMsg').textContent = 'Saved.'; setTimeout(()=>$('catMsg').textContent='',2000); };
+$('resetCats').onclick = () => { $('cats').value = DEFAULT; store.set('vv-cats', DEFAULT); $('catMsg').textContent = 'Default restored.'; };
+
+let busy = false, stream = null, timer = null, lastActive = 0;
+function setStatus(title, msg){ $('rType').textContent = title; $('rStatus').textContent = msg; $('rStatus').hidden = false; $('rBody').hidden = true; }
+function canvasFrom(src, w, h){
+  const k = Math.min(1, 1024 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w*k); c.height = Math.round(h*k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
+}
+async function fromFile(file){
+  const full = URL.createObjectURL(file);
+  const img = new Image(); img.src = full; await img.decode();
+  const c = canvasFrom(img, img.naturalWidth, img.naturalHeight);
+  return { data: c.toDataURL('image/jpeg', 0.82), thumb: c.toDataURL('image/jpeg', 0.5), full };
+}
+function categories(){ return $('cats').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,80); }
+async function ask(data){
+  const r = await fetch('/api/scan', { method:'POST', headers:{'content-type':'application/json','x-velvora':'1'}, body: JSON.stringify({ image: data, categories: categories() }) });
+  if (r.status === 429) { const e = new Error('rate'); e.code = 'rate_limited'; throw e; }
+  if (!r.ok) throw new Error('bad');
+  return r.json();
+}
+
+function show(r){
+  const ok = r.is_undergarment !== false && r.category;
+  const conf = Math.max(0, Math.min(100, Math.round(+r.confidence || 0)));
+  const name = ok ? String(r.category) : 'Not an undergarment';
+  $('capType').textContent = name;
+  $('capConf').textContent = ok ? conf + '% sure' + (r.color ? ' · ' + r.color : '') : 'Try again with the piece in view';
+  $('ribbon').style.display = 'block';
+  $('rType').textContent = name;
+  $('rStatus').hidden = true; $('rBody').hidden = false;
+  $('rMeter').style.width = (ok ? conf : 0) + '%';
+  $('rConf').textContent = ok ? 'Confidence: ' + conf + '%' + (conf < 60 ? ' (low, check by hand)' : '') : '';
+  const ul = $('rFeat'); ul.textContent = '';
+  (r.features || []).slice(0,6).forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.appendChild(li); });
+  const alts = $('rAlts'); alts.textContent = '';
+  const al = (r.alternatives || []).filter(a => a && a.category && a.category !== r.category).slice(0,3);
+  al.forEach(a => { const s = document.createElement('span'); s.textContent = a.category + (a.confidence ? ' · ' + Math.round(a.confidence) + '%' : ''); alts.appendChild(s); });
+  $('rAltWrap').hidden = !al.length;
+  $('rNote').hidden = !r.note; $('rNote').textContent = r.note ? 'Tip: ' + r.note : '';
+  return { name, conf: ok ? conf : null };
+}
+
+function addHistory(thumb, name, conf){
+  $('histEmpty').hidden = true;
+  const d = document.createElement('div');
+  const im = document.createElement('img'); im.src = thumb; im.alt = '';
+  const t = document.createElement('div');
+  const b = document.createElement('b'); b.textContent = name;
+  const s = document.createElement('span'); s.className = 'small';
+  s.textContent = (conf != null ? conf + '% · ' : '') + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  t.append(b, s); d.append(im, t);
+  $('hist').prepend(d);
+  while ($('hist').children.length > 12) $('hist').lastChild.remove();
+}
+
+let lastHist = '';
+async function run(data, thumb, live){
+  if (busy) return; busy = true;
+  if (!live) $('ribbon').style.display = 'none';
+  $('mirror').classList.add('busy');
+  if (!live || $('rBody').hidden) setStatus('Looking…', 'Identifying the garment. This takes a few seconds.');
+  try {
+    const r = show(await ask(data));
+    if (!live || (r.conf != null && r.name !== lastHist)) { addHistory(thumb, r.name, r.conf); lastHist = r.name; }
+  } catch (e) {
+    if (e && e.code === 'rate_limited') { setStatus('Too many scans', 'Wait a minute, then try again.'); stopLive(); }
+    else if (!live) setStatus('Could not read that photo', 'Check the internet and try again with better light and the whole piece in view.');
+  } finally { $('mirror').classList.remove('busy'); busy = false; }
+}
+async function handle(file){
+  if (!file || busy) return;
+  stopLive();
+  const { data, thumb, full } = await fromFile(file);
+  $('photo').src = full; $('photo').hidden = false; $('empty').hidden = true;
+  run(data, thumb, false);
+}
+function grab(){
+  const v = $('vid'); if (!v.videoWidth) return null;
+  const c = canvasFrom(v, v.videoWidth, v.videoHeight);
+  return { data: c.toDataURL('image/jpeg', 0.8), thumb: c.toDataURL('image/jpeg', 0.4) };
+}
+async function startLive(){
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+  } catch (e) { setStatus('Camera blocked', 'Allow camera access in the browser, or use Take photo instead.'); return; }
+  const v = $('vid'); v.srcObject = stream; v.hidden = false; await v.play().catch(()=>{});
+  $('photo').hidden = true; $('empty').hidden = true; $('mirror').classList.add('live');
+  $('liveTxt').textContent = 'Stop camera'; $('snapBtn').hidden = false;
+  lastActive = Date.now();
+  setStatus('Camera on', 'Hold a piece in view. A caption appears every few seconds.');
+  timer = setInterval(() => {
+    if (document.hidden || Date.now() - lastActive > 120000) { stopLive(); setStatus('Camera paused', 'Paused after 2 minutes to save scans. Tap Start live camera to continue.'); return; }
+    const f = grab(); if (f) run(f.data, f.thumb, true);
+  }, 4000);
+}
+function stopLive(){
+  clearInterval(timer); timer = null;
+  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+  $('vid').hidden = true; $('mirror').classList.remove('live');
+  $('liveTxt').textContent = 'Start live camera'; $('snapBtn').hidden = true;
+}
+$('liveBtn').addEventListener('click', () => stream ? stopLive() : startLive());
+$('snapBtn').addEventListener('click', () => { lastActive = Date.now(); const f = grab(); if (f) run(f.data, f.thumb, false); });
+$('mirror').addEventListener('click', () => { lastActive = Date.now(); });
+$('cam').addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
+$('up').addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
+}
+</script>
+</body>
+</html>
