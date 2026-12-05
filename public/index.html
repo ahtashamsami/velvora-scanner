@@ -66,8 +66,9 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid 
 .scanline{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);top:0;display:none;animation:sweep 1.6s ease-in-out infinite alternate}
 @keyframes sweep{to{top:calc(100% - 3px)}}
 .busy .scanline{display:block}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
-.actions .primary{flex:1 1 220px;font-size:17px;min-height:56px}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.actions .primary{grid-column:1/-1;font-size:17px;min-height:56px}
+.actions .btn:not(.primary){width:100%}
 .hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 <section class="main">
@@ -90,7 +91,6 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:3px solid 
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
         <span id="liveTxt">Start live camera</span>
       </button>
-      <button id="snapBtn" type="button" hidden>Scan now</button>
       <label class="btn" for="cam">Take photo</label>
       <input class="hidden" type="file" id="cam" accept="image/*" capture="environment">
       <label class="btn" for="up">Upload</label>
@@ -274,7 +274,7 @@ async function startLive(){
   } catch (e) { setStatus('Camera blocked', 'Allow camera access in the browser, or use Take photo instead.'); return; }
   const v = $('vid'); v.srcObject = stream; v.hidden = false; await v.play().catch(()=>{});
   $('photo').hidden = true; $('empty').hidden = true; $('mirror').classList.add('live');
-  $('liveTxt').textContent = 'Stop camera'; $('snapBtn').hidden = false;
+  $('liveTxt').textContent = 'Stop camera';
   lastActive = Date.now();
   setStatus('Camera on', 'Hold a piece in view. A caption appears every few seconds.');
   timer = setInterval(() => {
@@ -286,10 +286,9 @@ function stopLive(){
   clearInterval(timer); timer = null;
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   $('vid').hidden = true; $('mirror').classList.remove('live');
-  $('liveTxt').textContent = 'Start live camera'; $('snapBtn').hidden = true;
+  $('liveTxt').textContent = 'Start live camera';
 }
 $('liveBtn').addEventListener('click', () => stream ? stopLive() : startLive());
-$('snapBtn').addEventListener('click', () => { lastActive = Date.now(); const f = grab(); if (f) run(f.data, f.thumb, false); });
 $('mirror').addEventListener('click', () => { lastActive = Date.now(); });
 $('cam').addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
 $('up').addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
